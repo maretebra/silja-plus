@@ -39,7 +39,7 @@ Ovaj fajl je jedini izvor istine za podatke na sajtu (footer, kontakt, schema.or
 | Mejl | mitrovicmarko1602@gmail.com | mirosvetlariclol02@gmail.com | ✅ vlasnik odlučio 28.10.2026: koristi se mejl iz registra — mitrovicmarko1602@gmail.com |
 | Instagram | — | link je `#` | nije pronađen |
 | Facebook | — | link je `#` | nije pronađen |
-| Radno vreme | — | — | nedostaje |
+| Radno vreme | — | pon–pet 08:00–17:00, sub 07:00–15:00, ned 09:00–14:00 | ✅ vlasnik dao 14.11.2026; menja se u `data/radno-vreme.json` |
 
 ## Greške pronađene na sadašnjem sajtu
 

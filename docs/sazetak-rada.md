@@ -76,7 +76,7 @@ Izvor: javni registar firmi (CompanyWall, podaci iz APR-a). Detalji su u `docs/p
    - Provereno 28.10.2026 (whois): slobodni su `siljaplus.rs`, `siljaplus.co.rs`, `petshopsiljaplus.rs`, `siljaplus.com`. Preporuka: **siljaplus.rs** (registruje vlasnik kod ovlašćenog registra RNIDS-a, na firmu/PIB).
    - Hosting: predlog **Cloudflare Pages** (besplatno, dozvoljena komercijalna upotreba, sopstveni domen + HTTPS). GitHub Pages po pravilima nije namenjen sajtovima firmi.
    - Logo: predlozi u `docs/logo-predlozi.html` (šapa sa plusom, pas šiljatih ušiju, monogram Š+). Čeka izbor vlasnika.
-6. **Radno vreme**, linkovi ka društvenim mrežama (ako postoje).
+6. ~~**Radno vreme**~~ — ✅ uneto 14.11.2026 u `data/radno-vreme.json` (futer, početna, schema `openingHoursSpecification`). Ostaju linkovi ka društvenim mrežama (ako postoje).
 
 ## SEO plan — sledeće stavke
 
@@ -90,7 +90,8 @@ Izvor: javni registar firmi (CompanyWall, podaci iz APR-a). Detalji su u `docs/p
 3. ✅ **Lokalni SEO** (urađeno 28.10.2026, delimično):
    - Futer na svih 8 stranica: ime **Šilja Plus**, tačna adresa u `<address>` elementu, telefon i mejl iz registra, red sa punim nazivom, PIB i MB.
    - `index.html`: schema.org `PetStore` u JSON-LD (ime, pravni naziv, adresa, telefon, mejl, PIB, MB, koordinate, oblast).
-   - **Nedostaje:** `openingHours` (radno vreme), `url`, `logo` i `image` (traže domen), `sameAs` (društvene mreže). Dodati kad vlasnik da podatke.
+   - Radno vreme je dodato 14.11.2026 (`data/radno-vreme.json`).
+   - **Nedostaje:** `url`, `logo` i `image` (traže domen), `sameAs` (društvene mreže). Dodati kad vlasnik da podatke.
    - **Google Business profil** otvara vlasnik (business.google.com); traži potvrdu adrese. Pre toga rešiti status „u mirovanju“.
 4. ✅ **Tehničke osnove** (urađeno 2.11.2026): canonical na svakoj stranici, `sitemap.xml`, `robots.txt`, `404.html` (noindex, sa linkovima nazad), putokaz (breadcrumbs) vidljiv i kao schema `BreadcrumbList`, link „Preskoči na sadržaj“, `aria-current` u meniju.
    - Adresa sajta je za sada `https://maretebra.github.io/silja-plus/` (konstanta `BASE_URL` u `tools/generisi-stranice.rb`). Kad se pređe na domen, promeniti taj red i ponovo pokrenuti skriptu.

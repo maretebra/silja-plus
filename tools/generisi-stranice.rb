@@ -18,7 +18,7 @@ ROOT = File.expand_path("..", __dir__)
 # Adresa sajta. Kad se pređe na sopstveni domen (npr. https://siljaplus.rs/),
 # promeni samo ovaj red i ponovo pokreni skriptu.
 BASE_URL = "https://maretebra.github.io/silja-plus/"
-LASTMOD = "2026-11-02"
+LASTMOD = "2026-11-14"
 
 # Kratak otisak sadržaja fajla ide u adresu (main.css?v=...): kad se stil ili skripta promene,
 # telefon mora da preuzme novu verziju umesto one iz keša.
@@ -59,6 +59,35 @@ CONFIRMED = CATALOG.select { |p| p["status"] == "potvrđeno" }
 BRANDS = JSON.parse(File.read(File.join(ROOT, "data/brendovi.json")))["brendovi"]
 unknown = BRANDS.map { |b| b["brend"] } - CATALOG.map { |p| p["brend"] }
 abort "data/brendovi.json: brend nije u data/proizvodi.json: #{unknown.join(", ")}" unless unknown.empty?
+
+# Radno vreme (data/radno-vreme.json): sedam dana, 'od' i 'do' kao "08:00" ili null (zatvoreno).
+HOURS = JSON.parse(File.read(File.join(ROOT, "data/radno-vreme.json")))["radno_vreme"]
+SCHEMA_DAYS = {
+  "Ponedeljak" => "Monday", "Utorak" => "Tuesday", "Sreda" => "Wednesday", "Četvrtak" => "Thursday",
+  "Petak" => "Friday", "Subota" => "Saturday", "Nedelja" => "Sunday"
+}
+HOURS.each do |d|
+  abort "data/radno-vreme.json: nepoznat dan „#{d["dan"]}“" unless SCHEMA_DAYS.key?(d["dan"])
+  abort "data/radno-vreme.json: #{d["dan"]} — upiši i 'od' i 'do', ili oba null" if d["od"].nil? != d["do"].nil?
+  [d["od"], d["do"]].compact.each do |t|
+    abort "data/radno-vreme.json: #{d["dan"]} — vreme „#{t}“ mora biti u obliku 08:00" unless t.match?(/\A([01]\d|2[0-3]):[0-5]\d\z/)
+  end
+end
+abort "data/radno-vreme.json: treba tačno sedam dana, svaki jednom" unless HOURS.map { |d| d["dan"] }.sort == SCHEMA_DAYS.keys.sort
+
+# Uzastopni dani sa istim vremenom spajaju se u jedan red: [["Ponedeljak – petak", "08:00–17:00"], ...]
+def hours_rows
+  HOURS.chunk_while { |a, b| a["od"] == b["od"] && a["do"] == b["do"] }.map do |group|
+    days = group.size == 1 ? group[0]["dan"] : "#{group.first["dan"]} – #{group.last["dan"].downcase}"
+    [days, group[0]["od"] ? "#{group[0]["od"]}–#{group[0]["do"]}" : "zatvoreno"]
+  end
+end
+
+def hours_schema
+  HOURS.select { |d| d["od"] }.group_by { |d| [d["od"], d["do"]] }.map do |(from, to), days|
+    { "@type" => "OpeningHoursSpecification", "dayOfWeek" => days.map { |d| SCHEMA_DAYS[d["dan"]] }, "opens" => from, "closes" => to }
+  end
+end
 
 def h(text)
   CGI.escapeHTML(text.to_s)
@@ -114,6 +143,7 @@ def store_schema
     "geo" => { "@type" => "GeoCoordinates", "latitude" => SHOP[:lat], "longitude" => SHOP[:lng] },
     "hasMap" => "https://www.openstreetmap.org/?mlat=#{SHOP[:lat]}&mlon=#{SHOP[:lng]}#map=17/#{SHOP[:lat]}/#{SHOP[:lng]}",
     "areaServed" => ["Ralja", "Mali Požarevac", "Beograd"],
+    "openingHoursSpecification" => hours_schema,
     "currenciesAccepted" => "RSD"
   }.tap { |s| s["sameAs"] = SOCIAL.map(&:last) unless SOCIAL.empty? }
 end
@@ -222,7 +252,8 @@ def footer(page)
                     <div class="contact-item"><span class="contact-label">Lokacija</span><address>#{h SHOP[:street]}<br>#{SHOP[:postal]} #{SHOP[:city]}, #{SHOP[:region]}</address></div>
                     <div class="contact-item"><span class="contact-label">Telefon</span><a href="tel:#{SHOP[:phone]}">#{SHOP[:phone_label]}</a></div>
                     <div class="contact-item"><span class="contact-label">Mejl</span><a href="mailto:#{SHOP[:email]}">#{SHOP[:email]}</a></div>
-                </div>#{socials}
+                </div>
+                <div class="contact-item"><span class="contact-label">Radno vreme</span><p>#{hours_rows.map { |days, time| "#{days}: #{time}" }.join("<br>")}</p></div>#{socials}
             </div>
             <p class="container footer-legal">#{h SHOP[:legal]} · PIB #{SHOP[:pib]} · MB #{SHOP[:mb]}</p>
         </footer>
@@ -496,6 +527,10 @@ write "index.html", head(page) + header(page) + <<~HTML + footer(page)
                     hrana i oprema za ptice, glodare, ribice i terarijume. Pre kupovine nas možete pozvati na
                     <a href="tel:#{SHOP[:phone]}">#{SHOP[:phone_label]}</a> da proverite da li je željeno pakovanje na stanju.
                 </p>
+                <h3>Radno vreme</h3>
+                <ul class="hours-list">
+                    #{hours_rows.map { |days, time| "<li><span>#{days}</span> <strong>#{time}</strong></li>" }.join("\n                    ")}
+                </ul>
             </div>
         </section>
     </main>
