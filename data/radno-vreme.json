@@ -1,0 +1,12 @@
+{
+  "opis": "Radno vreme radnje. Odavde ga uzimaju futer svih stranica, tekst na početnoj i podaci za Google (schema). Vreme se piše kao \"08:00\". Ako radnja nekog dana ne radi, upiši null za 'od' i 'do' — na sajtu će pisati 'zatvoreno'. Uzastopni dani sa istim vremenom se na sajtu sami spajaju (npr. 'Ponedeljak – petak'). Posle izmene pokreni: ruby tools/generisi-stranice.rb",
+  "radno_vreme": [
+    { "dan": "Ponedeljak", "od": "08:00", "do": "17:00" },
+    { "dan": "Utorak", "od": "08:00", "do": "17:00" },
+    { "dan": "Sreda", "od": "08:00", "do": "17:00" },
+    { "dan": "Četvrtak", "od": "08:00", "do": "17:00" },
+    { "dan": "Petak", "od": "08:00", "do": "17:00" },
+    { "dan": "Subota", "od": "07:00", "do": "15:00" },
+    { "dan": "Nedelja", "od": "09:00", "do": "14:00" }
+  ]
+}
